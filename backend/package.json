@@ -1,0 +1,25 @@
+{
+  "name": "cloudbackup-backend",
+  "version": "1.0.0",
+  "description": "CloudBackup — серверная часть на Node.js/Express",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "mocha test --exit"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mysql2": "^3.11.0",
+    "cors": "^2.8.5",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "mocha": "^10.7.0",
+    "chai": "^4.5.0",
+    "chai-http": "^4.4.1",
+    "sinon": "^18.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

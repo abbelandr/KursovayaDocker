@@ -1,0 +1,96 @@
+version: "3.8"
+
+# Локальная конфигурация для разработки и проверки окружения.
+# Для развёртывания в кластере используйте docker-stack.yml.
+
+services:
+  db:
+    image: cloudbackup-db:latest
+    build: ./db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - cb_network
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: cloudbackup-backend:latest
+    build: ./backend
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      JENKINS_API_TOKEN: ${JENKINS_API_TOKEN}
+    depends_on:
+      - db
+    networks:
+      - cb_network
+    restart: on-failure
+
+  frontend:
+    image: cloudbackup-frontend:latest
+    build: ./frontend
+    networks:
+      - cb_network
+    restart: on-failure
+
+  proxy:
+    image: cloudbackup-proxy:latest
+    build: ./proxy
+    ports:
+      - "80:80"
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - cb_network
+    restart: on-failure
+
+  adminer:
+    image: cloudbackup-adminer:latest
+    build: ./adminer
+    ports:
+      - "8081:8080"
+    depends_on:
+      - db
+    networks:
+      - cb_network
+    restart: on-failure
+
+  worker:
+    image: cloudbackup-worker:latest
+    build: ./worker
+    environment:
+      BACKUP_TARGET: ${BACKUP_TARGET}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD}
+      BACKUP_SOURCES: ${BACKUP_SOURCES}
+      CRON_SCHEDULE: ${CRON_SCHEDULE}
+      BACKEND_URL: http://backend:3000
+    volumes:
+      - ./backups:/backups
+      - ./data:/data:ro
+    depends_on:
+      - backend
+    networks:
+      - cb_network
+    restart: on-failure
+
+volumes:
+  mysql_data:
+
+networks:
+  cb_network:
+    driver: bridge

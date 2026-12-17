@@ -1,0 +1,6 @@
+git:latest
+docker-workflow:latest
+credentials-binding:latest
+pipeline-stage-view:latest
+blueocean:latest
+timestamper:latest

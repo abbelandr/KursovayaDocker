@@ -1,0 +1,96 @@
+version: "3.8"
+
+# Конфигурация стека cloudbackup для Docker Swarm.
+# Развёртывание: docker stack deploy -c docker-stack.yml cloudbackup
+
+services:
+  db:
+    image: cloudbackup-db:latest
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - cb_network
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  backend:
+    image: cloudbackup-backend:latest
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      JENKINS_API_TOKEN: ${JENKINS_API_TOKEN}
+    networks:
+      - cb_network
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  frontend:
+    image: cloudbackup-frontend:latest
+    networks:
+      - cb_network
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  proxy:
+    image: cloudbackup-proxy:latest
+    ports:
+      - "80:80"
+    networks:
+      - cb_network
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  adminer:
+    image: cloudbackup-adminer:latest
+    ports:
+      - "8081:8080"
+    networks:
+      - cb_network
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  worker:
+    image: cloudbackup-worker:latest
+    environment:
+      BACKUP_TARGET: ${BACKUP_TARGET}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD}
+      BACKUP_SOURCES: ${BACKUP_SOURCES}
+      CRON_SCHEDULE: ${CRON_SCHEDULE}
+      BACKEND_URL: http://backend:3000
+    volumes:
+      - backups:/backups
+      - data:/data:ro
+    networks:
+      - cb_network
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+volumes:
+  mysql_data:
+  backups:
+  data:
+
+networks:
+  cb_network:
+    driver: overlay

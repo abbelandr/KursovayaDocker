@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CloudBackup</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 48px 40px;
+      max-width: 560px;
+      width: 90%;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    h1 { margin: 0 0 8px; font-size: 36px; letter-spacing: -0.5px; }
+    .subtitle { color: #94a3b8; margin: 0 0 32px; font-size: 16px; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+    .dot { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; }
+    .links { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+    a {
+      display: block;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    a:hover { background: rgba(59, 130, 246, 0.35); color: #fff; }
+    .footer { margin-top: 32px; color: #64748b; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>CloudBackup</h1>
+    <p class="subtitle">Система резервного копирования</p>
+    <div class="status"><span class="dot"></span> Сервис работает</div>
+    <p>Frontend запущен. Используйте ссылки ниже для проверки сервисов:</p>
+    <div class="links">
+      <a href="/api/backups">/api/backups — история копий (JSON)</a>
+      <a href="/health">/health — статус backend</a>
+      <a href="http://localhost:8081">localhost:8081 — Adminer (БД)</a>
+    </div>
+    <p class="footer">Docker Compose • Node.js • MySQL • Restic</p>
+  </div>
+</body>
+</html>

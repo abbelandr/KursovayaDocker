@@ -1,0 +1,51 @@
+version: "3.8"
+
+# Стек CI/CD: Jenkins и Docker Registry.
+# Используется для запуска конвейера CloudBackup-Pipeline.
+# Jenkins подключается к сети cloudbackup_cb_network для доступа к backend.
+
+services:
+  jenkins:
+    image: cicd-jenkins:latest
+    build:
+      context: ./jenkins
+      dockerfile: Dockerfile
+    ports:
+      - "${JENKINS_HTTP_PORT:-8080}:8080"
+      - "${JENKINS_AGENT_PORT:-50000}:50000"
+    volumes:
+      - jenkins_data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${PWD}:/workspace:ro
+    networks:
+      - cicd_net
+      - cloudbackup_cb_network
+    environment:
+      JENKINS_API_TOKEN: ${JENKINS_API_TOKEN}
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  registry:
+    image: registry:2
+    ports:
+      - "5000:5000"
+    volumes:
+      - registry_data:/var/lib/registry
+    networks:
+      - cicd_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+volumes:
+  jenkins_data:
+  registry_data:
+
+networks:
+  cicd_net:
+    driver: overlay
+  cloudbackup_cb_network:
+    external: true
